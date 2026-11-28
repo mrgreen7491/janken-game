@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かって まけて じゃんけん</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;background:#fdf8ee;color:#2d2a26;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+header{height:10vh;display:flex;align-items:center;justify-content:space-between;padding:0 2vw;background:#fff;border-bottom:.4vh solid #ecdcc0}
+header b{font-size:min(4.4vh,3vw);color:#8a4b12}
+header span{font-size:min(3.6vh,2.4vw)}
+button{font-family:inherit;font-weight:bold;cursor:pointer;border:0;border-radius:2vh}
+button:disabled{opacity:.35;cursor:default}
+#full{font-size:min(2.6vh,1.8vw);padding:1.2vh 1.4vw;background:#eee4d2;color:#4a3a22}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2.5vw;padding:1.5vh 2vw}
+.chara{flex:none;width:min(26vw,46vh);aspect-ratio:519/600;border-radius:3vh;overflow:hidden}
+.chara img{width:100%;height:100%;object-fit:cover;display:block}
+.right{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font-size:min(10vh,6vw);line-height:1.35;color:#8a4b12}
+.lead{font-size:min(5vh,3vw);line-height:1.7;margin-top:3vh}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:3vh 2vw;width:100%;margin-top:4vh}
+.levels button{font-size:min(7vh,4.2vw);padding:5vh 1vw;color:#fff}
+.levels small{display:block;font-size:.45em;margin-top:1vh}
+.c-onaji{background:#2f7d4f}.c-katte{background:#c8372d}.c-makete{background:#2461b5}.c-mix{background:#7a4aa8}
+#order{width:100%;font-size:min(10vh,6vw);font-weight:bold;color:#fff;border-radius:3vh;padding:1.2vh 1vw;line-height:1.3;white-space:nowrap}
+.hands{height:50vh;display:flex;align-items:center;justify-content:center;gap:2vw;margin-top:2vh;width:100%}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(46vh,34vw);height:100%;background:#fff;border:.8vh solid #e4d3b4;border-radius:4vh}
+.hands.two .card{width:min(42vh,27vw)}
+.card .who{font-size:min(4.4vh,2.8vw);font-weight:bold}
+.card .pic{height:31vh;display:flex;align-items:center;justify-content:center;font-size:min(25vh,18vw);line-height:1}
+.card .pic img{max-height:31vh;max-width:min(38vh,24vw)}
+.card .pic.q{color:#c9b48d;font-weight:bold}
+.card .pic.call{font-size:min(11vh,6.5vw);color:#8a4b12;font-weight:bold;white-space:nowrap}
+.card .name{font-size:min(6.4vh,4vw);font-weight:bold;min-height:1.4em}
+#answer{border-color:#e8a317;background:#fff6dc}
+.arrow{font-size:min(8vh,5vw);color:#8a4b12;font-weight:bold}
+footer{flex:none;height:9.5vh;display:flex;align-items:center;justify-content:center;gap:2vw;padding:0 2vw;background:#fff;border-top:.4vh solid #ecdcc0}
+footer button{font-size:min(2.8vh,1.9vw);padding:1.3vh 1.6vw;border-radius:1.4vh;background:#eee4d2;color:#4a3a22}
+footer .primary{background:#f2a31b;color:#2d1b00;font-size:min(3.8vh,2.5vw);min-width:18vw}
+footer label{font-size:min(2.4vh,1.6vw)}
+footer select{font-family:inherit;font-size:min(2.5vh,1.7vw);padding:.5vh}
+/* あそぶ画面：手が遠くからも見えるように、できるだけ大きく */
+.playing header{height:6.5vh}
+.playing header b,.playing header span{font-size:min(3.2vh,2.2vw)}
+.playing #full{padding:.8vh 1.2vw}
+.playing main{gap:1.2vw;padding:1vh 1vw}
+.playing .chara{width:min(16vw,30vh)}
+.playing .right{height:100%}
+.playing #order{flex:none;font-size:min(8.6vh,5.6vw);padding:.2vh 1vw}
+.playing .hands{flex:1;min-height:0;height:auto;margin-top:1.2vh;gap:1vw}
+.playing .card,.playing .hands.two .card{width:min(66vh,37vw);border-radius:3vh}
+.playing .card .who{font-size:min(4vh,2.6vw);line-height:1.3}
+.playing .card .pic{flex:1;min-height:0;height:auto;width:100%;font-size:min(46vh,25vw)}
+.playing .card .pic img{max-height:100%;max-width:100%}
+.playing .card .pic.q{font-size:min(40vh,24vw)}
+.playing .card .pic.call{font-size:min(19vh,10.5vw)}
+.playing .card .name{font-size:min(7.4vh,4.6vw);line-height:1.25;min-height:1.25em}
+.playing .arrow{font-size:min(6vh,3.6vw)}
+</style>
+</head>
+<body>
+<header><b>かって まけて じゃんけん</b><span id="info"></span><button id="full" type="button">全画面にする</button></header>
+<main>
+  <div class="chara"><img id="chara" src="images/chara_close.png" alt="司会者"></div>
+  <div class="right" id="s-title">
+    <h1>かって まけて<br>じゃんけん</h1>
+    <p class="lead">わたしが さきに 手を だします。<br>がめんの しじを よく みてね。</p>
+  </div>
+  <div class="right" id="s-select" hidden>
+    <h1>どれで あそぶ？</h1>
+    <div class="levels">
+      <button type="button" class="c-onaji" data-lv="onaji">① おなじ<small>おなじ手を だす</small></button>
+      <button type="button" class="c-katte" data-lv="katte">② かって<small>かつ手を だす</small></button>
+      <button type="button" class="c-makete" data-lv="makete">③ まけて<small>まける手を だす</small></button>
+      <button type="button" class="c-mix" data-lv="mix">④ まぜこぜ<small>かって と まけて</small></button>
+    </div>
+  </div>
+  <div class="right" id="s-play" hidden>
+    <div id="order"></div>
+    <div class="hands" id="hands">
+      <div class="card"><div class="who">わたし</div><div class="pic q" id="pic1">？</div><div class="name" id="name1"></div></div>
+      <div class="arrow" id="arrow" hidden>➡</div>
+      <div class="card" id="answer" hidden><div class="who">みなさん</div><div class="pic" id="pic2"></div><div class="name" id="name2"></div></div>
+    </div>
+  </div>
+</main>
+<footer id="footer"></footer>
+<script>
+const $ = id => document.getElementById(id);
+const HANDS = [
+  {name:"グー",   file:"gu",    emoji:"✊"},
+  {name:"チョキ", file:"choki", emoji:"✌️"},
+  {name:"パー",   file:"pa",    emoji:"🖐️"}
+];
+const ORDERS = {
+  onaji: {text:"おなじ手を だしてね", cls:"c-onaji", shift:0},
+  katte: {text:"かってね！",          cls:"c-katte", shift:2},
+  makete:{text:"まけてね！",          cls:"c-makete",shift:1}
+};
+const LABEL = {onaji:"① おなじ", katte:"② かって", makete:"③ まけて", mix:"④ まぜこぜ"};
+let level="onaji", order="onaji", hand=0, count=0, timers=[], handHist=[], orderHist=[], turn=0;
+let speed = 1;   /* かけごえの速さ（1 = 録音のまま） */
+/* pon.wav の中で「けん」「ぽん」が始まる時間（秒） */
+const AT_KEN = 0.78, AT_PON = 1.22;
+
+/* 手の絵：images/gu.png などがあれば使い、なければ絵文字 */
+const hasImg = {};
+HANDS.forEach(h => { const i=new Image(); i.onload=()=>hasImg[h.file]=true; i.src="images/"+h.file+".png"; });
+function showHand(el, h){
+  el.className="pic"; el.textContent="";
+  if(hasImg[h.file]){ const i=document.createElement("img"); i.src="images/"+h.file+".png"; i.alt=h.name; el.append(i); }
+  else el.textContent=h.emoji;
+}
+
+/* 声：voice フォルダに音声があれば流す（なくても進めます） */
+const voices = {};
+["intro","onaji","katte","makete","pon","kotae"].forEach(n => { voices[n]=new Audio("voice/"+n+".wav"); voices[n].preload="auto"; });
+const FACE = n => "images/chara_"+n+".png";
+["close","half","open","blink"].forEach(n => { new Image().src=FACE(n); });
+/* 口の形：voice の各音声の大きさを0.06秒ごとに調べたもの（0=とじる 1=すこし 2=あける）。
+   音声を録り直したら、ここも作り直します。 */
+const MOUTH = {
+ "intro": "0001222122100012222122210000000001120021212121211121111111111000000000012121111111012112211111110000000000221211222212212210001122112121222121121121121000000000012112221121222122121000000012121112222221221000",
+ "onaji": "0012121122222112112112100000",
+ "katte": "00012102122121000000",
+ "makete": "0000121212122112100000",
+ "pon": "00001122110001221100122210000",
+ "kotae": "00001222222210000121111111000000"
+};
+let mouthTimer=null;
+function face(n){ if($("chara").getAttribute("src")!==FACE(n)) $("chara").src=FACE(n); }
+function stopVoice(){ clearInterval(mouthTimer); mouthTimer=null; Object.values(voices).forEach(a=>{a.pause(); a.currentTime=0;}); face("close"); }
+function say(n, rate=1){
+  stopVoice();
+  const a=voices[n];
+  a.playbackRate=rate;
+  const p=a.play();
+  p.then(()=>{
+    clearInterval(mouthTimer);
+    mouthTimer=setInterval(()=>{
+      if(a.paused||a.ended){ clearInterval(mouthTimer); face("close"); return; }
+      const t=a.currentTime, m=MOUTH[n][Math.floor(t/0.06)]||"0";
+      face(m==="2" ? "open" : m==="1" ? "half" : (t%4>3.8 ? "blink" : "close"));
+    },60);
+  }).catch(()=>{});
+  return p;
+}
+
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; turn++; }
+function later(f,ms){ timers.push(setTimeout(f,ms)); }
+function screen(n){ document.body.classList.toggle("playing", n==="play"); ["title","select","play"].forEach(s=>$("s-"+s).hidden = s!==n); }
+function btn(label, fn, cls){
+  const b=document.createElement("button"); b.type="button"; b.textContent=label; if(cls) b.className=cls;
+  b.onclick=()=>{ b.blur(); fn(); }; return b;
+}
+function bar(...els){ $("footer").replaceChildren(...els); }
+
+function title(){
+  clearTimers(); stopVoice(); screen("title"); $("info").textContent="";
+  bar(btn("せつめいを きく",()=>say("intro")), btn("はじめる",select,"primary"));
+}
+function select(){
+  clearTimers(); stopVoice(); screen("select"); $("info").textContent="";
+  bar(btn("さいしょの がめん",title));
+}
+/* 同じものが3回つづかないように選ぶ */
+function pick(list, hist){
+  let c = list;
+  const n=hist.length;
+  if(n>=2 && hist[n-1]===hist[n-2]) c=list.filter(v=>v!==hist[n-1]);
+  const v=c[Math.floor(Math.random()*c.length)]; hist.push(v); return v;
+}
+function ready(){
+  clearTimers(); stopVoice(); screen("play");
+  count++;
+  order = level==="mix" ? pick(["katte","makete"],orderHist) : level;
+  hand = pick([0,1,2],handHist);
+  $("info").textContent = LABEL[level]+"　"+count+"かいめ";
+  const o=ORDERS[order]; $("order").textContent=o.text; $("order").className=o.cls;
+  $("pic1").className="pic q"; $("pic1").textContent="？"; $("name1").textContent="";
+  $("hands").classList.remove("two"); $("arrow").hidden=true; $("answer").hidden=true;
+  const sel=document.createElement("label"); sel.textContent="かけごえ ";
+  const s=document.createElement("select");
+  [["ゆっくり",0.75],["ふつう",1],["はやい",1.25]].forEach(([t,v])=>{ const op=new Option(t,v); op.selected=v===speed; s.add(op); });
+  s.onchange=()=>{ speed=Number(s.value); s.blur(); }; sel.append(s);
+  bar(btn("えらびなおす",select), btn("じゃんけん",janken,"primary"), sel);
+  say(order);
+}
+function janken(){
+  clearTimers();
+  const wait=btn("じゃんけん",()=>{},"primary"); wait.disabled=true;
+  bar(btn("えらびなおす",select), wait);
+  const p=$("pic1");
+  const call=t=>{ p.className="pic call"; p.textContent=t; };
+  call("じゃん");
+  const my=turn, rate=speed;
+  const pon=()=>{
+    showHand(p,HANDS[hand]); $("name1").textContent=HANDS[hand].name+"　ぽん！";
+    bar(btn("えらびなおす",select), btn("こたえ",answer,"primary"), btn("もういちど",again));
+  };
+  /* 声の進み具合に合わせて「けん」「手」を出す */
+  const start=()=>{
+    if(my!==turn) return;
+    const a=voices.pon; let ken=false;
+    const watch=()=>{
+      if(a.currentTime>=AT_PON || a.ended) return pon();
+      if(!ken && a.currentTime>=AT_KEN){ ken=true; call("けん"); }
+      later(watch,20);
+    };
+    watch();
+  };
+  /* 声が出ないときは、時間だけで進める */
+  const silent=()=>{
+    if(my!==turn) return;
+    later(()=>call("けん"), AT_KEN*1000/rate);
+    later(pon, AT_PON*1000/rate);
+  };
+  say("pon", rate).then(start, silent);
+}
+function again(){ $("name1").textContent=""; janken(); }
+function answer(){
+  const a=HANDS[(hand+ORDERS[order].shift)%3];
+  $("name1").textContent=HANDS[hand].name;
+  showHand($("pic2"),a); $("name2").textContent=a.name;
+  $("hands").classList.add("two"); $("arrow").hidden=false; $("answer").hidden=false;
+  bar(btn("えらびなおす",select), btn("つぎへ",ready,"primary"));
+  say("kotae");
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ b.blur(); level=b.dataset.lv; count=0; handHist=[]; orderHist=[]; ready(); });
+
+/* キーボードの Enter / スペース でも、大きいボタンが押せる */
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ") && !e.repeat && !/BUTTON|SELECT/.test(document.activeElement.tagName)){
+    const b=document.querySelector("footer .primary"); if(b){ e.preventDefault(); b.click(); }
+  }
+});
+const full=$("full");
+full.onclick=()=>{ full.blur(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); };
+document.addEventListener("fullscreenchange",()=>full.textContent=document.fullscreenElement?"全画面をやめる":"全画面にする");
+title();
+</script>
+</body>
+</html>
