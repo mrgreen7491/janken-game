@@ -53,7 +53,8 @@ footer select{font-family:inherit;font-size:min(2.5vh,1.7vw);padding:.5vh}
 .playing .card,.playing .hands.two .card{width:min(66vh,37vw);border-radius:3vh}
 .playing .card .who{font-size:min(4vh,2.6vw);line-height:1.3}
 .playing .card .pic{flex:1;min-height:0;height:auto;width:100%;font-size:min(46vh,25vw)}
-.playing .card .pic img{max-height:100%;max-width:100%}
+.playing .card .pic{position:relative}
+.playing .card .pic img{position:absolute;top:0;left:0;width:100%;height:100%;max-height:100%;max-width:100%;object-fit:contain}
 .playing .card .pic.q{font-size:min(40vh,24vw)}
 .playing .card .pic.call{font-size:min(19vh,10.5vw)}
 .playing .card .name{font-size:min(7.4vh,4.6vw);line-height:1.25;min-height:1.25em}
